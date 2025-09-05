@@ -1,0 +1,53 @@
+import { Component } from '@angular/core';
+import { MomentService } from '../../../services/moment.service';
+import { Moment } from '../../../Moments';
+import { environment } from '../../../../environments/environment';
+import { faSearch } from '@fortawesome/free-solid-svg-icons';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [NgFor,NgIf,NgTemplateOutlet,RouterLink,FaIconComponent],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.css'
+})
+export class HomeComponent {
+    allMoments: Moment[] = []
+    moments: Moment[] = []
+    baseApiUrl = environment.baseApiUrl;
+
+    faSearch = faSearch
+    searchTerm:string = '';
+
+    constructor(private momentService: MomentService){
+
+    }
+
+    ngOnInit (): void {
+      this.momentService.getMoments().subscribe((items) => {
+          const data = items.data;
+          console.log(items)
+
+          data.map((item) => {
+            item.createdAt = new Date(item.createdAt!).toLocaleDateString("pt-br");
+            
+          })
+
+          this.allMoments = data;
+          this.moments = data;
+          
+      })
+    }
+
+    search(e: Event): void{
+        const target = e.target as HTMLInputElement
+        const value = target.value
+
+        this.moments = this.allMoments.filter((moment) => {
+          return moment.title.toLowerCase().includes(value)
+        })
+    }
+}
